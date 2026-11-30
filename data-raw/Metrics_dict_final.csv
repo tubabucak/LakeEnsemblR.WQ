@@ -125,8 +125,8 @@ Salt_gramsPerKilograms,Salt,Water,LER,Level1,Salt_gramsPerKilograms,gramsPerKilo
 Salt_gramsPerKilograms,Salt,Water,LER,Level1,Salt_gramsPerKilograms,gramsPerKilograms,salt,salt,1,WET,g/kg,1,
 Silica_gramsPerCubicMeter,Silica,Water,Silica,Level1,Silica_gramsPerCubicMeter,gramsPerCubicMeter,abiotic_water_sSiO2W,abiotic_water_sSiO2W,1,WET,g/m3,1,
 Silica_gramsPerCubicMeter,Silica,Water,Silica,Level1,Silica_gramsPerCubicMeter,gramsPerCubicMeter,selmaprotbas_Si_mg,selmaprotbas_Si_mg,1,SELMAPROTBAS,mg Si/m**3,0.001,
-Silica_gramsPerCubicMeter,Silica,Water,Silica,Level1,Silica_gramsPerCubicMeter,gramsPerCubicMeter,SIL_rsi,SIL_rsi,1,SIMSTRAT,mmol Si/m3,0.06008,
-Silica_gramsPerCubicMeter,Silica,Water,Silica,Level1,Silica_gramsPerCubicMeter,gramsPerCubicMeter,SIL_rsi,SIL_rsi,1,GLM,mmol Si/m3,0.06008,
+Silica_gramsPerCubicMeter,Silica,Water,Silica,Level1,Silica_gramsPerCubicMeter,gramsPerCubicMeter,SIL_rsi,SIL_rsi,1,SIMSTRAT,mmol Si/m3,0.028,
+Silica_gramsPerCubicMeter,Silica,Water,Silica,Level1,Silica_gramsPerCubicMeter,gramsPerCubicMeter,SIL_rsi,SIL_rsi,1,GLM,mmol Si/m3,0.028,
 Surface_Mixed_Layer_Depth_meter,Surf_Mixed_Depth,Water,LER,Level1,Temp_degreeCelcius,degreeCelcius,temp,temp,1,GLM,celcius,1,cal_epi_depth
 Surface_Mixed_Layer_Depth_meter,Surf_Mixed_Depth,Water,LER,Level1,Temp_degreeCelcius,degreeCelcius,T,T,1,SIMSTRAT,celcius,1,cal_epi_depth
 Temp_degreeCelcius,Temp,Water,LER,Level1,Temp_degreeCelcius,degreeCelcius,temp,temp,1,SELMAPROTBAS,celcius,1,

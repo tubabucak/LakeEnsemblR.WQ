@@ -40,7 +40,7 @@
   # Silica_gramsPerCubicMeter is g SiO2/m3 for GLM, Simstrat and WET but
   # g Si/m3 for Selmaprotbas (see Metrics_dict), hence the per-model divisor
   si       = list(long_name = "Dissolved Silica", units = "mol m-3",
-                  add = "Silica_gramsPerCubicMeter", to_si = 60.084,
+                  add = "Silica_gramsPerCubicMeter", to_si = 28.086,
                   to_si_model = c(SELMAPROTBAS = 28.086))
 )
 
