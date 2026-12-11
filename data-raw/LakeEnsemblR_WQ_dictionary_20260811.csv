@@ -1212,3 +1212,4 @@ dom,water,light,optics,selmaprotbas,ext_coef_b,dom/parameters/ext_coef_b,-,1.22,
 dom,water,diagnostics,diagnostics,selmaprotbas,diagnostics,dom/parameters/diagnostics,boolean,FALSE,,,1.2.2,toggle diagnostics output
 dom,water,initial_conditions,labile_dom,selmaprotbas,dom_a,dom/initialization/dom_a,mg m-3,5,,,1.2.2,initial labile DOM
 dom,water,initial_conditions,semi_labile_dom,selmaprotbas,dom_b,dom/initialization/dom_b,mg m-3,5,,,1.2.2,initial semi-labile DOM
+carbon,sediment,water_sediment_exchange,sediment_flux_dom,aed2,Ksed_dom,aed2_organic_matter/Ksed_dom,mmol m-3,1,0.1,100,1.0.0,O2 half-saturation of DOM sediment flux; must be >0 (default 0 gives 0/0 = NaN when bottom O2 = 0)
