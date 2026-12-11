@@ -231,6 +231,11 @@ ler_light_extinction <- function(lst_config_ler, folder = ".", default = 0.2){
             " m-1 as background light extinction.", call. = FALSE)
     return(default)
   }
+  # per-model Kw (e.g. all: 0.05, Simstrat: 0.3): Simstrat-AED2 uses the
+  # Simstrat value, as LakeEnsemblR does for Simstrat
+  if(is.list(k_w)){
+    k_w <- if(!is.null(k_w[["Simstrat"]])) k_w[["Simstrat"]] else k_w[["all"]]
+  }
   # configr can return a number as character (e.g. "0.383")
   k_w_num <- suppressWarnings(as.numeric(k_w))
   if(!is.na(k_w_num)) return(k_w_num)
