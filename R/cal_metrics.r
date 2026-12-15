@@ -12,7 +12,9 @@
 #'   daily means of the epilimnion and hypolimnion (columns \code{epi} and
 #'   \code{hypo}), split at the daily thermocline of the model's
 #'   \code{Temp_degreeCelcius} profile (\code{rLakeAnalyzer::thermo.depth()});
-#'   when the lake is mixed both hold the whole-column mean. Needs
+#'   when the lake is mixed both hold the whole-column mean. The means are
+#'   weighted by the water volume each output depth represents (from the
+#'   bathymetry file in \code{metric_yaml_file}). Needs
 #'   \code{Temp_degreeCelcius} in the metrics file. Metrics without depth columns
 #'   are kept as they are.
 #'
@@ -134,9 +136,9 @@ if (!identical(model_filter, "all")) {
     ext_data <- extract_variable_list(sel_metric, metric_yaml_file, model_filter = model_filter)
    # selected_keys <- paste(sel_metric$metric_name, sel_metric$model, sep = "_")
    selected_keys <- paste(sel_metric$metric_instance, sel_metric$model, sep = "_")
-    ext_data <- ext_data[names(ext_data) %in% selected_keys]  
 
     # Check if both blue_ice_thickness and white_ice_thickness exist in ext_data
+    # (before the selected_keys filter below, which would drop them)
         if ("Ice_Thickness_meter_GLM_blue_ice_thickness" %in% names(ext_data) & 
             "Ice_Thickness_meter_GLM_white_ice_thickness" %in% names(ext_data)) {
 
@@ -158,6 +160,7 @@ if (!identical(model_filter, "all")) {
         ext_data$Ice_Thickness_meter_GLM_white_ice_thickness <- NULL
 
 }
+    ext_data <- ext_data[names(ext_data) %in% selected_keys]
 
 # Merge Metric name with lake model to match the extracted dataframe
    # sel_metric$metric_mod <- paste(sel_metric$metric_name, sel_metric$model, sep= "_") 
@@ -392,7 +395,8 @@ if ("TP_gramsPerCubicMeter" %in% names(metric_out) &
 
 }
 
-    if (layers == "epi_hypo") metric_out <- .metrics_epi_hypo(metric_out)
+    # epi/hypo means weighted by the volume each output depth represents
+    if (layers == "epi_hypo") metric_out <- .metrics_epi_hypo(metric_out, bathy = bathy_file)
 
     return(metric_out)
 }
