@@ -125,10 +125,13 @@
 #' @description For each model, the daily thermocline comes from its
 #'   Temp_degreeCelcius profile (\code{.isimip_thermocline()}); every
 #'   depth-profile data.frame of that model becomes daily \code{epi} and
-#'   \code{hypo} means (\code{.isimip_epi_hypo()}). Other data.frames (no
-#'   depth columns) are kept as they are.
+#'   \code{hypo} means (\code{.isimip_epi_hypo()}), volume-weighted when
+#'   \code{bathy} is given. Other data.frames (no depth columns) are kept as
+#'   they are.
+#' @param bathy \code{NULL} or a data.frame with \code{depths} and
+#'   \code{areas} (\code{load_bathy_depth_area()})
 #' @noRd
-.metrics_epi_hypo <- function(metric_out) {
+.metrics_epi_hypo <- function(metric_out, bathy = NULL) {
   if (is.null(metric_out[["Temp_degreeCelcius"]])) {
     stop("layers = \"epi_hypo\" needs Temp_degreeCelcius in the metrics file ",
          "(the thermocline separates epilimnion and hypolimnion).", call. = FALSE)
@@ -136,7 +139,7 @@
   to_epi_hypo <- function(df, thermo) {
     prof <- .daily_profile(df)
     if (is.null(prof) || isTRUE(attr(prof, "layers"))) return(df)
-    eh <- .isimip_epi_hypo(prof, thermo)
+    eh <- .isimip_epi_hypo(prof, thermo, bathy)
     data.frame(datetime = as.POSIXct(rownames(eh), tz = "UTC"),
                epi = unname(eh[, "epi"]), hypo = unname(eh[, "hypo"]))
   }
