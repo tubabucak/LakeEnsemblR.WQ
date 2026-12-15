@@ -124,10 +124,13 @@ extract_variable_list <- function(extracted_metric_dict, config_file, model_filt
             }
             
             # Store the cached or extracted data in the output list under the metric name
+            # Several model variables for one metric (GLM ice: blue_ice_thickness,
+            # white_ice_thickness) get the variable name appended, so they do not
+            # overwrite each other; cal_metrics() combines them
             if (!is.null(metric_data)) {
-               if (!is.null(metric_data)) {
-    extracted_data[[paste0(metric_instance, "_", model_name)]] <- metric_data
-}
+                key <- paste0(metric_instance, "_", model_name)
+                if (length(variable_list) > 1) key <- paste0(key, "_", var_name)
+                extracted_data[[key]] <- metric_data
             }
         }
     }
