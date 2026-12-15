@@ -69,13 +69,13 @@ create_par_files(
   folder_out     = file.path(ex, "par_files"),
   models_coupled = "GOTM-Selmaprotbas"
 )
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_oxygen.csv
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_carbon.csv
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_nitrogen.csv
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_phosphorus.csv
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_diatoms.csv
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_cyanobacteria.csv
-#> Created: /tmp/RtmpIBxWEO/lerwq_example/par_files/par_daphnia.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_oxygen.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_carbon.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_nitrogen.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_phosphorus.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_diatoms.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_cyanobacteria.csv
+#> Created: /tmp/RtmplJJdj8/lerwq_example/par_files/par_daphnia.csv
 #> 
 #> Edit 'value' (and delete rows to keep at dictionary default), then set the par_file entries in LakeEnsemblR_WQ.yaml.
 list.files(file.path(ex, "par_files"))
