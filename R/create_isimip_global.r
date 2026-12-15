@@ -15,8 +15,10 @@
 #' split at the daily thermocline from the lake's temperature profile
 #' (\code{rLakeAnalyzer::thermo.depth()}, as used for the stratification
 #' metrics); when the lake is mixed (no thermocline), both levels hold the
-#' mean over the whole water column. Means are over the model layers in
-#' the \code{cal_metrics()} output. See \code{create_netcdf_output()} for the
+#' mean over the whole water column. Means are over the output depths in
+#' the \code{cal_metrics()} output, weighted by the water volume each depth
+#' represents (from the lake's bathymetry; unweighted if no bathymetry is
+#' found). See \code{create_netcdf_output()} for the
 #' variables and how they are derived (\code{format = "isimip"}).
 #'
 #' Lakes are processed one at a time and written straight into the files, so
@@ -182,6 +184,7 @@ create_isimip_global <- function(lakes,
       }
       # cal_metrics(layers = "epi_hypo") results are already split
       thermo <- if (isTRUE(attr(temp[[1]], "layers"))) NULL else .isimip_thermocline(temp[[1]])
+      bathy <- if (is.null(thermo)) NULL else .isimip_lake_bathy(lk, metric_yaml_file)
 
       n_vars <- 0L
       for (v in unique(base_var)) {
@@ -189,7 +192,7 @@ create_isimip_global <- function(lakes,
         for (vn in intersect(names(res$matrices), var_names)) {
           mat <- res$matrices[[vn]]
           if (!isTRUE(attr(mat, "layers")) && is.null(thermo)) next
-          eh <- if (isTRUE(attr(mat, "layers"))) mat else .isimip_epi_hypo(mat, thermo)
+          eh <- if (isTRUE(attr(mat, "layers"))) mat else .isimip_epi_hypo(mat, thermo, bathy)
           for (p in seq_len(nrow(periods))) {
             f <- files[[paste(vn, p)]]
             vals <- matrix(NA_real_, nrow = 2, ncol = length(f$days))
@@ -282,6 +285,26 @@ create_isimip_global <- function(lakes,
   res
 }
 
+#' @title Bathymetry of a lake folder, for volume-weighted epi/hypo means
+#' @description Reads \code{files$bathy_file} of the lake's metrics file.
+#'   \code{NULL} (with a warning: unweighted means) if there is no folder or
+#'   no bathymetry, e.g. when only a saved \code{rds} is left.
+#' @noRd
+.isimip_lake_bathy <- function(lake, metric_yaml_file) {
+  folder <- if (is.null(lake$folder)) NA else lake$folder
+  bathy <- tryCatch({
+    y <- yaml::read_yaml(file.path(folder, metric_yaml_file), readLines.warn = FALSE)
+    f <- y$files$bathy_file
+    if (!grepl("^([A-Za-z]:|/)", f)) f <- file.path(folder, f)
+    load_bathy_depth_area(f)
+  }, error = function(e) NULL)
+  if (is.null(bathy)) {
+    warning("Lake ", lake$id, ": no bathymetry found, epilimnion/hypolimnion means are ",
+            "not volume-weighted.", call. = FALSE)
+  }
+  bathy
+}
+
 #' @title Daily thermocline depth from a temperature profile matrix
 #' @return Named numeric (by day): depth, \code{NaN} when mixed, \code{NA}
 #'   when the profile has too few values.
@@ -297,13 +320,51 @@ create_isimip_global <- function(lakes,
   stats::setNames(th, rownames(temp))
 }
 
+#' @title Water volume represented by each output depth
+#' @description Each depth stands for the layer from halfway to the depth
+#'   above to halfway to the depth below (the top one from the surface, the
+#'   bottom one to the deepest bathymetry depth). The volume is the integral
+#'   of the linearly interpolated area over that layer.
+#' @param depths Output depths (m below the surface)
+#' @param bathy data.frame with \code{depths} and \code{areas}
+#'   (\code{load_bathy_depth_area()})
+#' @return Volumes (m3) in the order of \code{depths}; 0 for depths below
+#'   the deepest bathymetry depth.
+#' @noRd
+.isimip_layer_volumes <- function(depths, bathy) {
+  ok <- !is.na(bathy$depths) & !is.na(bathy$areas)
+  bd <- as.numeric(bathy$depths[ok])
+  ba <- as.numeric(bathy$areas[ok])
+  o <- order(bd)
+  bd <- bd[o]
+  ba <- ba[o]
+  ord <- order(depths)
+  d <- depths[ord]
+  mids <- (utils::head(d, -1) + utils::tail(d, -1)) / 2
+  lo <- pmin(pmax(c(min(bd), mids), min(bd)), max(bd))
+  hi <- pmin(pmax(c(mids, max(bd)), min(bd)), max(bd))
+  vol <- vapply(seq_along(d), function(j) {
+    if (hi[j] <= lo[j]) return(0)
+    z <- sort(unique(c(lo[j], hi[j], bd[bd > lo[j] & bd < hi[j]])))
+    a <- stats::approx(bd, ba, z, rule = 2)$y
+    sum(diff(z) * (utils::head(a, -1) + utils::tail(a, -1)) / 2)
+  }, numeric(1))
+  vol[order(ord)]
+}
+
 #' @title Epilimnion / hypolimnion means of a daily profile matrix
 #' @description Layers at or above the thermocline are epilimnion, below it
 #'   hypolimnion; a mixed day (thermocline \code{NaN}) gives the
 #'   whole-column mean in both. Days without a temperature profile are NA.
+#'   With \code{bathy}, the means are weighted by the water volume each
+#'   output depth represents (\code{.isimip_layer_volumes()}), so a thin,
+#'   small bottom layer counts for its volume and not as much as a whole
+#'   surface layer; without it, every output depth counts the same.
+#' @param bathy \code{NULL} or a data.frame with \code{depths} and
+#'   \code{areas} (\code{load_bathy_depth_area()})
 #' @return Matrix (days x 2: epi, hypo), rownames = days.
 #' @noRd
-.isimip_epi_hypo <- function(mat, thermo) {
+.isimip_epi_hypo <- function(mat, thermo, bathy = NULL) {
   depths <- attr(mat, "depth")
   th <- thermo[rownames(mat)]
   mixed <- is.nan(th)
@@ -313,11 +374,14 @@ create_isimip_global <- function(lakes,
   hypo_mask <- !epi_mask
   epi_mask[mixed, ] <- TRUE
   hypo_mask[mixed, ] <- TRUE
+  w <- if (is.null(bathy)) rep(1, length(depths)) else .isimip_layer_volumes(depths, bathy)
+  wmat <- matrix(w, nrow = nrow(mat), ncol = length(w), byrow = TRUE)
   layer_mean <- function(mask) {
-    v <- mat
-    v[!mask] <- NA
-    out <- rowMeans(v, na.rm = TRUE)
-    out[is.nan(out)] <- NA
+    use <- mask & !is.na(mat)
+    num <- rowSums(ifelse(use, mat * wmat, 0))
+    den <- rowSums(ifelse(use, wmat, 0))
+    out <- num / den
+    out[!is.finite(out)] <- NA
     out
   }
   res <- cbind(epi = layer_mean(epi_mask), hypo = layer_mean(hypo_mask))
